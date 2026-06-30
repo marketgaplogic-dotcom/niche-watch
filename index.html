@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NicheWatch - Competitive Intelligence</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.9);
+            border-right: 1px solid rgba(30, 41, 59, 0.8);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .projects {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .project-item {
+            padding: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .project-item:hover { background: rgba(59, 130, 246, 0.15); }
+        .project-item.active { background: rgba(59, 130, 246, 0.3); border-color: rgba(59, 130, 246, 0.5); }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { margin: 0; font-size: 24px; }
+        .controls { display: flex; gap: 15px; align-items: center; }
+        .status { padding: 8px 16px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 6px; font-size: 13px; }
+        .monitor-btn { width: auto; margin: 0; padding: 8px 16px; }
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        .onboarding {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 100%;
+        }
+        .onboarding-logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #3b82f6, #1e40af);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 28px;
+            color: white;
+            margin-bottom: 24px;
+        }
+        .onboarding h2 {
+            font-size: 36px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .onboarding p { font-size: 16px; color: #94a3b8; margin-bottom: 32px; max-width: 500px; }
+        .cta-btn { width: 300px; padding: 14px; font-size: 16px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .stat {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .stat-label { font-size: 12px; color: #94a3b8; text-transform: uppercase; margin-bottom: 8px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #3b82f6; }
+        .competitors {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .competitor-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .competitor-header {
+            padding: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .competitor-header:hover { background: rgba(59, 130, 246, 0.05); }
+        .competitor-info { flex: 1; }
+        .competitor-name { font-weight: 600; margin-bottom: 4px; }
+        .competitor-status { font-size: 12px; color: #94a3b8; }
+        .toggle { color: #64748b; }
+        .competitor-details {
+            display: none;
+            border-top: 1px solid rgba(30, 41, 59, 0.8);
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.2);
+        }
+        .competitor-details.show { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .detail-link {
+            padding: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 6px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .detail-link:hover { background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.4); }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 { margin: 0; font-size: 18px; }
+        .close { background: none; border: none; color: #94a3b8; font-size: 24px; width: auto; padding: 0; margin: 0; cursor: pointer; }
+        .modal-body { padding: 24px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: #cbd5e1; }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 6px;
+            color: #e2e8f0;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus { outline: none; border-color: rgba(59, 130, 246, 0.5); }
+        .btn-secondary { background: transparent; border: 1px solid rgba(30, 41, 59, 0.8); color: #e2e8f0; }
+        .btn-group { display: flex; gap: 12px; }
+        .btn-group button { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">NW</div>
+                <span>NicheWatch</span>
+            </div>
+            <button onclick="app.openModal()">+ New Project</button>
+            <div class="projects" id="projects"></div>
+        </div>
+
+        <div class="main">
+            <div class="header">
+                <h1 id="projectTitle">NicheWatch</h1>
+                <div class="controls">
+                    <div class="status">Monitoring: <strong id="status">Paused</strong></div>
+                    <button class="monitor-btn" onclick="app.toggleMonitor()">Start</button>
+                </div>
+            </div>
+
+            <div class="content" id="content">
+                <div class="onboarding">
+                    <div class="onboarding-logo">NW</div>
+                    <h2>NicheWatch</h2>
+                    <p>Monitor your competitors' every move. Get AI-powered alerts when they launch features, change pricing, or hire for key roles.</p>
+                    <button class="cta-btn" onclick="app.openModal()">Get Started</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create New Project</h2>
+                <button class="close" onclick="app.closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            projects: JSON.parse(localStorage.getItem('nw_projects')) || [],
+            monitoring: false,
+            selected: null,
+            step: 1,
+            competitors: [],
+
+            init() {
+                this.render();
+                if (this.projects.length > 0) {
+                    this.selectProject(0);
+                }
+            },
+
+            save() {
+                localStorage.setItem('nw_projects', JSON.stringify(this.projects));
+            },
+
+            openModal() {
+                this.step = 1;
+                this.competitors = ['', '', ''];
+                document.getElementById('modal').classList.add('show');
+                this.renderStep1();
+            },
+
+            closeModal() {
+                document.getElementById('modal').classList.remove('show');
+            },
+
+            renderStep1() {
+                document.getElementById('modalTitle').textContent = 'Create New Project';
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="form-group">
+                        <label>Project Name *</label>
+                        <input type="text" id="projectName" placeholder="e.g., Project Alpha">
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <input type="text" id="industry" placeholder="e.g., SaaS">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-secondary" onclick="app.closeModal()">Cancel</button>
+                        <button onclick="app.nextStep()">Next</button>
+                    </div>
+                `;
+            },
+
+            nextStep() {
+                const name = document.getElementById('projectName')?.value;
+                if (!name?.trim()) return alert('Project name required');
+                this.step = 2;
+                this.renderStep2();
+            },
+
+            renderStep2() {
+                document.getElementById('modalTitle').textContent = 'Add Competitors';
+                const inputs = this.competitors.map((c, i) => `
+                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                        <input type="text" value="${c}" onchange="app.competitors[${i}]=this.value" placeholder="Competitor ${i+1}" style="flex:1; padding: 10px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(30, 41, 59, 0.8); border-radius: 6px; color: #e2e8f0; font-size: 14px;">
+                        ${this.competitors.length > 1 ? `<button class="btn-secondary" style="width: auto;" onclick="app.removeComp(${i})">Remove</button>` : ''}
+                    </div>
+                `).join('');
+                document.getElementById('modalBody').innerHTML = `
+                    <div class="form-group">
+                        <label>Add Competitors (up to 10)</label>
+                        <div>${inputs}</div>
+                        ${this.competitors.length < 10 ? `<button class="btn-secondary" style="width:100%; margin-top: 10px;" onclick="app.addComp()">+ Add Competitor</button>` : ''}
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-secondary" onclick="app.openModal()">Back</button>
+                        <button onclick="app.createProject()">Create</button>
+                    </div>
+                `;
+            },
+
+            addComp() {
+                if (this.competitors.length < 10) {
+                    this.competitors.push('');
+                    this.renderStep2();
+                }
+            },
+
+            removeComp(i) {
+                this.competitors.splice(i, 1);
+                this.renderStep2();
+            },
+
+            createProject() {
+                const name = document.getElementById('projectName')?.value;
+                const comps = this.competitors.filter(c => c.trim()).map((n, i) => ({
+                    id: i,
+                    name: n.trim(),
+                    url: `https://${n.toLowerCase().replace(/\s+/g, '')}.com`
+                }));
+                if (!comps.length) return alert('Add at least one competitor');
+                this.projects.push({
+                    id: Date.now(),
+                    name: name.trim(),
+                    competitors: comps
+                });
+                this.save();
+                this.closeModal();
+                this.render();
+                this.selectProject(this.projects.length - 1);
+            },
+
+            selectProject(idx) {
+                this.selected = idx;
+                this.render();
+            },
+
+            toggleMonitor() {
+                this.monitoring = !this.monitoring;
+                this.render();
+            },
+
+            render() {
+                const list = this.projects.map((p, i) => `
+                    <div class="project-item ${this.selected === i ? 'active' : ''}" onclick="app.selectProject(${i})">
+                        <div>${p.name}</div>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 4px;">${p.competitors.length} competitors</div>
+                    </div>
+                `).join('');
+                document.getElementById('projects').innerHTML = list;
+
+                if (this.projects.length === 0) {
+                    document.getElementById('projectTitle').textContent = 'NicheWatch';
+                    document.getElementById('content').innerHTML = `
+                        <div class="onboarding">
+                            <div class="onboarding-logo">NW</div>
+                            <h2>NicheWatch</h2>
+                            <p>Monitor your competitors' every move.</p>
+                            <button class="cta-btn" onclick="app.openModal()">Get Started</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const p = this.projects[this.selected];
+                document.getElementById('projectTitle').textContent = p.name;
+                document.getElementById('status').textContent = this.monitoring ? 'Active' : 'Paused';
+
+                const comps = p.competitors.map((c, i) => `
+                    <div class="competitor-card">
+                        <div class="competitor-header" onclick="this.nextElementSibling.classList.toggle('show'); this.querySelector('.toggle').textContent = this.nextElementSibling.classList.contains('show') ? '−' : '+'">
+                            <div class="competitor-info">
+                                <div class="competitor-name">${c.name}</div>
+                                <div class="competitor-status">✓ Monitoring</div>
+                            </div>
+                            <div class="toggle">+</div>
+                        </div>
+                        <div class="competitor-details">
+                            <a href="${c.url}/pricing" target="_blank" class="detail-link">💰 Pricing</a>
+                            <a href="${c.url}/jobs" target="_blank" class="detail-link">👥 Jobs</a>
+                            <a href="${c.url}" target="_blank" class="detail-link">🚀 Website</a>
+                            <a href="https://g2.com" target="_blank" class="detail-link">⭐ Reviews</a>
+                        </div>
+                    </div>
+                `).join('');
+
+                document.getElementById('content').innerHTML = `
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-label">Competitors</div>
+                            <div class="stat-value">${p.competitors.length}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Status</div>
+                            <div class="stat-value" style="color: ${this.monitoring ? '#16a34a' : '#64748b'};">${this.monitoring ? 'Live' : 'Ready'}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Signals</div>
+                            <div class="stat-value">${p.competitors.length * 5}</div>
+                        </div>
+                    </div>
+                    <h3 style="margin: 0 0 16px 0; font-size: 14px; font-weight: 600; color: #cbd5e1;">Competitors</h3>
+                    <div class="competitors">${comps}</div>
+                `;
+            }
+        };
+
+        app.init();
+    </script>
+</body>
+</html>
